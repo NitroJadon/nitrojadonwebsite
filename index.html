@@ -1,0 +1,645 @@
+!DOCTYPE html>
+html lang="en">
+head>
+meta charset="UTF-8" />
+meta name="viewport" content="width=device-width, initial-scale=1.0" />
+title>NITRO JADON // Official Cosmic Hub/title>
+style>
+:root {
+--bg: #03050c;
+--surface: rgba(10, 15, 32, 0.72);
+--lime: #84ff00;
+--cyan: #00d4ff;
+--discord: #5865F2;
+--purple: #6e2cf2;
+--text: #f8fafc;
+--muted: #94a3b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+scroll-behavior: smooth;
+background-color: var(--bg);
+color: var(--text);
+font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+overflow-x: hidden;
+}
+#warpCanvas {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+z-index: -3;
+pointer-events: none;
+}
+.nebula-bg {
+position: fixed;
+inset: 0;
+z-index: -2;
+pointer-events: none;
+background:
+radial-gradient(circle at 18% 25%, rgba(110, 44, 242, 0.22), transparent 45%),
+radial-gradient(circle at 82% 75%, rgba(0, 212, 255, 0.18), transparent 45%),
+radial-gradient(circle at 50% 50%, rgba(132, 255, 0, 0.06), transparent 60%);
+}
+.progress-bar {
+position: fixed;
+top: 0;
+left: 0;
+height: 4px;
+width: 0%;
+background: linear-gradient(90deg, var(--lime), var(--cyan), var(--discord));
+z-index: 1000;
+box-shadow: 0 0 18px var(--lime);
+}
+.telemetry-hud {
+position: fixed;
+bottom: 1.4rem;
+right: 1.4rem;
+background: rgba(6, 10, 22, 0.8);
+border: 1px solid rgba(132, 255, 0, 0.3);
+backdrop-filter: blur(12px);
+padding: 0.55rem 1rem;
+border-radius: 12px;
+font-family: monospace;
+font-size: 0.8rem;
+color: var(--lime);
+z-index: 950;
+letter-spacing: 1px;
+box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+}
+nav {
+position: fixed;
+top: 1.2rem;
+left: 50%;
+transform: translateX(-50%);
+width: min(94%, 1140px);
+padding: 0.75rem 1.5rem;
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: rgba(6, 10, 22, 0.72);
+backdrop-filter: blur(16px);
+border: 1px solid rgba(255, 255, 255, 0.1);
+border-radius: 999px;
+z-index: 900;
+}
+.brand {
+display: flex;
+align-items: center;
+gap: 0.65rem;
+font-weight: 900;
+font-size: 1.15rem;
+letter-spacing: 2px;
+background: linear-gradient(90deg, var(--lime), var(--cyan));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+.nav-actions {
+display: flex;
+gap: 0.75rem;
+align-items: center;
+}
+.nav-link {
+color: var(--muted);
+text-decoration: none;
+font-size: 0.88rem;
+font-weight: 600;
+margin-right: 0.75rem;
+transition: color 0.2s;
+}
+.nav-link:hover { color: var(--lime); }
+.btn-yt {
+background: linear-gradient(135deg, var(--lime), var(--cyan));
+color: #03050c;
+text-decoration: none;
+padding: 0.55rem 1.2rem;
+border-radius: 999px;
+font-weight: 800;
+font-size: 0.85rem;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-yt:hover {
+transform: scale(1.05);
+box-shadow: 0 0 22px rgba(132, 255, 0, 0.6);
+}
+.btn-dc {
+background: var(--discord);
+color: #fff;
+text-decoration: none;
+padding: 0.55rem 1.2rem;
+border-radius: 999px;
+font-weight: 800;
+font-size: 0.85rem;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn-dc:hover {
+transform: scale(1.05);
+box-shadow: 0 0 22px rgba(88, 101, 242, 0.75);
+}
+.hero-wrapper {
+height: 185vh;
+position: relative;
+}
+.hero-sticky {
+position: sticky;
+top: 0;
+height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+text-align: center;
+padding: 0 1.5rem;
+overflow: hidden;
+perspective: 1100px;
+}
+.emblem-wrap {
+width: 165px;
+height: 165px;
+border-radius: 50%;
+margin-bottom: 1.5rem;
+position: relative;
+display: flex;
+justify-content: center;
+align-items: center;
+box-shadow: 0 0 45px rgba(132, 255, 0, 0.35), 0 0 80px rgba(0, 212, 255, 0.25);
+will-change: transform;
+cursor: pointer;
+}
+.hero-logo-svg {
+width: 100%;
+height: 100%;
+}
+.split-title {
+font-size: clamp(3.4rem, 10vw, 8rem);
+font-weight: 900;
+line-height: 0.92;
+letter-spacing: -3px;
+text-transform: uppercase;
+}
+.split-top {
+display: block;
+background: linear-gradient(90deg, #ffffff, var(--lime));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+will-change: transform;
+}
+.split-bottom {
+display: block;
+color: transparent;
+-webkit-text-stroke: 2px var(--cyan);
+text-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+will-change: transform;
+}
+.hero-sub {
+margin-top: 1.2rem;
+color: var(--muted);
+max-width: 540px;
+font-size: 1.1rem;
+}
+.hero-cta-row {
+margin-top: 1.8rem;
+display: flex;
+gap: 1rem;
+flex-wrap: wrap;
+justify-content: center;
+}
+.marquee-wrap {
+padding: 2.5rem 0;
+border-top: 1px solid rgba(255,255,255,0.07);
+border-bottom: 1px solid rgba(255,255,255,0.07);
+overflow: hidden;
+background: rgba(255,255,255,0.015);
+}
+.marquee-line {
+display: flex;
+white-space: nowrap;
+font-size: clamp(2.2rem, 5.5vw, 4.5rem);
+font-weight: 900;
+text-transform: uppercase;
+will-change: transform;
+}
+.marquee-line span { margin-right: 2.5rem; }
+.stroke-lime { color: transparent; -webkit-text-stroke: 1.5px var(--lime); }
+.stroke-cyan { color: transparent; -webkit-text-stroke: 1.5px var(--cyan); }
+.manifesto-section {
+min-height: 110vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 6rem 8%;
+}
+.manifesto-text {
+max-width: 980px;
+font-size: clamp(2rem, 4.5vw, 3.8rem);
+font-weight: 900;
+line-height: 1.2;
+letter-spacing: -1px;
+}
+.reveal-word {
+color: rgba(255, 255, 255, 0.14);
+transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+.reveal-word.lit {
+color: #ffffff;
+text-shadow: 0 0 20px rgba(0, 212, 255, 0.35);
+}
+.reveal-word.lit.highlight {
+color: var(--lime);
+text-shadow: 0 0 24px rgba(132, 255, 0, 0.55);
+}
+.horiz-wrapper {
+height: 300vh;
+position: relative;
+}
+.horiz-sticky {
+position: sticky;
+top: 0;
+height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: center;
+overflow: hidden;
+padding-left: 7%;
+}
+.horiz-label {
+font-size: 0.85rem;
+letter-spacing: 3px;
+text-transform: uppercase;
+color: var(--cyan);
+margin-bottom: 1.5rem;
+font-weight: 800;
+}
+.horiz-track {
+display: flex;
+gap: 2.2rem;
+will-change: transform;
+}
+.portal-card {
+flex: 0 0 min(82vw, 430px);
+background: var(--surface);
+border: 1px solid rgba(255, 255, 255, 0.12);
+border-radius: 24px;
+padding: 2.5rem;
+backdrop-filter: blur(16px);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+min-height: 330px;
+transition: border-color 0.3s, transform 0.3s;
+}
+.portal-card:hover {
+border-color: var(--lime);
+transform: translateY(-6px);
+}
+.card-num {
+font-family: monospace;
+font-size: 0.9rem;
+color: var(--lime);
+margin-bottom: 1rem;
+}
+.portal-card h3 {
+font-size: 1.85rem;
+font-weight: 900;
+margin-bottom: 0.85rem;
+}
+.portal-card p {
+color: var(--muted);
+font-size: 1.02rem;
+line-height: 1.6;
+margin-bottom: 1.8rem;
+}
+.reactor-wrapper {
+height: 250vh;
+position: relative;
+}
+.reactor-sticky {
+position: sticky;
+top: 0;
+height: 100vh;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+text-align: center;
+overflow: hidden;
+padding: 2rem;
+}
+.reactor-rings {
+position: relative;
+width: 300px;
+height: 300px;
+display: flex;
+justify-content: center;
+align-items: center;
+margin-bottom: 2rem;
+}
+.r-ring {
+position: absolute;
+border-radius: 50%;
+will-change: transform;
+}
+.r1 { width: 290px; height: 290px; border: 3px dashed var(--lime); }
+.r2 { width: 220px; height: 220px; border: 3px solid var(--cyan); border-left-color: transparent; border-right-color: transparent; }
+.r3 { width: 150px; height: 150px; border: 3px dotted var(--discord); }
+.r4 { width: 85px; height: 85px; border: 2px solid #fff; border-top-color: transparent; }
+.reactor-core {
+width: 24px;
+height: 24px;
+border-radius: 50%;
+background: var(--lime);
+box-shadow: 0 0 30px var(--lime), 0 0 60px var(--cyan);
+}
+.reactor-sticky h2 {
+font-size: clamp(2rem, 4.5vw, 3.4rem);
+font-weight: 900;
+margin-bottom: 0.7rem;
+}
+.reactor-sticky p {
+color: var(--muted);
+max-width: 540px;
+font-size: 1.1rem;
+}
+footer {
+text-align: center;
+padding: 8rem 1.5rem 6rem;
+border-top: 1px solid rgba(255, 255, 255, 0.08);
+background: radial-gradient(circle at bottom, rgba(88, 101, 242, 0.22), transparent 70%);
+}
+footer h2 {
+font-size: clamp(2.4rem, 6vw, 4.5rem);
+font-weight: 900;
+margin-bottom: 1rem;
+}
+footer p {
+color: var(--muted);
+font-size: 1.15rem;
+margin-bottom: 2.2rem;
+}
+@media (max-width: 680px) {
+.nav-link { display: none; }
+}
+/style>
+/head>
+body>
+canvas id="warpCanvas">/canvas>
+div class="nebula-bg">/div>
+div class="progress-bar" id="progressBar">/div>
+div class="telemetry-hud" id="hud">WARP DEPTH // 0%/div>
+nav>
+div class="brand">
+span style="color:#84ff00;font-size:1.2rem;">⚡/span>
+span>@NITROJADON/span>
+/div>
+div class="nav-actions">
+a href="#manifesto" class="nav-link">Vibe/a>
+a href="#portals" class="nav-link">Portals/a>
+a href="#reactor" class="nav-link">Overdrive/a>
+a href="discord.gg" target="_blank" rel="noopener" class="btn-dc">Discord/a>
+a href="youtube.com" target="_blank" rel="noopener" class="btn-yt">YouTube/a>
+/div>
+/nav>
+div class="hero-wrapper" id="heroWrap">
+div class="hero-sticky">
+div class="emblem-wrap" id="emblemWrap" title="Click for Nitro Surge">
+svg viewBox="0 0 200 200" class="hero-logo-svg">
+defs>
+linearGradient id="boltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+stop offset="0%" stop-color="#84ff00"/>
+stop offset="55%" stop-color="#00ffa3"/>
+stop offset="100%" stop-color="#00d4ff"/>
+/linearGradient>
+filter id="glow">
+feGaussianBlur stdDeviation="5" result="blur"/>
+feMerge>feMergeNode in="blur"/>feMergeNode in="SourceGraphic"/>/feMerge>
+/filter>
+/defs>
+circle cx="100" cy="100" r="94" fill="#060918" stroke="#00d4ff" stroke-width="2" stroke-opacity="0.45"/>
+polygon points="118,22 62,108 102,108 82,178 142,88 102,88" fill="url(#boltGrad)" stroke="#d9ffaa" stroke-width="2.5" filter="url(#glow)"/>
+/svg>
+/div>
+h1 class="split-title">
+span class="split-top" id="splitTop">NITRO/span>
+span class="split-bottom" id="splitBottom">JADON/span>
+/h1>
+p class="hero-sub">High-voltage digital energy, cosmic community hubs, and pure internet chaos. Keep scrolling to charge the core./p>
+div class="hero-cta-row">
+a href="youtube.com" target="_blank" rel="noopener" class="btn-yt">Enter YouTube →/a>
+a href="discord.gg" target="_blank" rel="noopener" class="btn-dc">Join Discord Server →/a>
+/div>
+/div>
+/div>
+div class="marquee-wrap">
+div class="marquee-line" id="mLine1">
+span>NITRO JADON/span>
+span class="stroke-lime">// COSMIC ENERGY ///span>
+span>DISCORD.GG/45EE2WTCC/span>
+span class="stroke-cyan">// HIGH VOLTAGE ///span>
+span>NITRO JADON/span>
+span class="stroke-lime">// COSMIC ENERGY ///span>
+/div>
+div class="marquee-line" id="mLine2" style="margin-top:0.4rem;">
+span class="stroke-cyan">@NITROJADON ///span>
+span>JOIN THE CREW/span>
+span class="stroke-lime">// ZERO LIMITS ///span>
+span>NEXT LEVEL/span>
+span class="stroke-cyan">@NITROJADON ///span>
+span>JOIN THE CREW/span>
+/div>
+/div>
+div class="manifesto-section" id="manifesto">
+div class="manifesto-text" id="manifestoText">
+Welcome to the Nitro Jadon universe — where fast-paced creativity, electric community energy, and unforgettable moments collide at warp speed.
+/div>
+/div>
+div class="horiz-wrapper" id="portals">
+div class="horiz-sticky">
+div class="horiz-label">// SCROLL DOWN TO GLIDE ACROSS PORTALS/div>
+div class="horiz-track" id="horizTrack">
+div class="portal-card">
+div>
+div class="card-num">01 // YOUTUBE HQ/div>
+h3>@NitroJadon/h3>
+p>The main broadcast channel. Subscribe to catch every new drop the second it goes live./p>
+/div>
+a href="youtube.com" target="_blank" rel="noopener" class="btn-yt" style="align-self:flex-start;">Subscribe Now →/a>
+/div>
+div class="portal-card">
+div>
+div class="card-num">02 // COMMUNITY BASE/div>
+h3>Official Discord/h3>
+p>Hang out with the crew, chat live, share ideas, and get instant alerts at discord.gg/45ee2WtcC./p>
+/div>
+a href="discord.gg" target="_blank" rel="noopener" class="btn-dc" style="align-self:flex-start;">Join Discord →/a>
+/div>
+div class="portal-card">
+div>
+div class="card-num">03 // NITRO SURGE/div>
+h3>Pure Adrenaline/h3>
+p>Built for speed, sharp edits, and nonstop entertainment with zero filler./p>
+/div>
+a href="#reactor" class="btn-yt" style="align-self:flex-start;">Test Overdrive ↓/a>
+/div>
+div class="portal-card">
+div>
+div class="card-num">04 // ALL ACCESS/div>
+h3>Stay Connected/h3>
+p>Never miss a community event, announcement, or surprise drop across the Nitro network./p>
+/div>
+a href="discord.gg" target="_blank" rel="noopener" class="btn-dc" style="align-self:flex-start;">Open Invite →/a>
+/div>
+/div>
+/div>
+/div>
+div class="reactor-wrapper" id="reactor">
+div class="reactor-sticky">
+div class="reactor-rings">
+div class="r-ring r1" id="r1">/div>
+div class="r-ring r2" id="r2">/div>
+div class="r-ring r3" id="r3">/div>
+div class="r-ring r4" id="r4">/div>
+div class="reactor-core" id="rCore">/div>
+/div>
+h2 id="rTitle">Charging Nitro Core.../h2>
+p id="rDesc">Keep scrolling to push the reactor past 100% capacity./p>
+/div>
+/div>
+footer>
+h2>Plug Into the Grid/h2>
+p>Join the Discord community and subscribe to @NitroJadon on YouTube./p>
+div class="hero-cta-row">
+a href="youtube.com" target="_blank" rel="noopener" class="btn-yt">Subscribe on YouTube/a>
+a href="discord.gg" target="_blank" rel="noopener" class="btn-dc">discord.gg/45ee2WtcC/a>
+/div>
+/footer>
+script>
+const canvas = document.getElementById('warpCanvas');
+const ctx = canvas.getContext('2d');
+let w, h;
+const stars =;
+let scrollBoost = 0;
+let prevScroll = window.scrollY;
+function resize() {
+w = canvas.width = window.innerWidth;
+h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+for (let i = 0; i  160; i++) {
+stars.push({
+x: (Math.random() - 0.5) * 2000,
+y: (Math.random() - 0.5) * 2000,
+z: Math.random() * 1500 + 100,
+color: i % 3 === 0 ? '#84ff00' : (i % 3 === 1 ? '#00d4ff' : '#ffffff')
+});
+}
+function drawStars() {
+ctx.fillStyle = 'rgba(3, 5, 12, 0.35)';
+ctx.fillRect(0, 0, w, h);
+const speed = 2.5 + Math.abs(scrollBoost) * 0.65;
+stars.forEach(s => {
+s.z -= speed;
+if (s.z = 1) {
+s.z = 1500;
+s.x = (Math.random() - 0.5) * 2000;
+s.y = (Math.random() - 0.5) * 2000;
+}
+const sx = (s.x / s.z) * 450 + w / 2;
+const sy = (s.y / s.z) * 450 + h / 2;
+const radius = Math.max(0.6, (1 - s.z / 1500) * 3.2);
+ctx.beginPath();
+ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+ctx.fillStyle = s.color;
+ctx.fill();
+});
+scrollBoost *= 0.9;
+requestAnimationFrame(drawStars);
+}
+drawStars();
+const emblemWrap = document.getElementById('emblemWrap');
+emblemWrap.addEventListener('click', () => {
+scrollBoost = 45;
+});
+const manifestoEl = document.getElementById('manifestoText');
+const rawWords = manifestoEl.textContent.trim().split(/\s+/);
+const highlights = new Set(['Nitro', 'Jadon', 'electric', 'community', 'warp', 'speed.']);
+manifestoEl.innerHTML = rawWords.map(word => {
+const cls = highlights.has(word) ? 'reveal-word highlight' : 'reveal-word';
+return span class="${cls}">${word}/span>;
+}).join(' ');
+const wordSpans = document.querySelectorAll('.reveal-word');
+const progressBar = document.getElementById('progressBar');
+const hud = document.getElementById('hud');
+const heroWrap = document.getElementById('heroWrap');
+const splitTop = document.getElementById('splitTop');
+const splitBottom = document.getElementById('splitBottom');
+const mLine1 = document.getElementById('mLine1');
+const mLine2 = document.getElementById('mLine2');
+const horizWrap = document.getElementById('portals');
+const horizTrack = document.getElementById('horizTrack');
+const reactorWrap = document.getElementById('reactor');
+const r1 = document.getElementById('r1');
+const r2 = document.getElementById('r2');
+const r3 = document.getElementById('r3');
+const r4 = document.getElementById('r4');
+const rCore = document.getElementById('rCore');
+const rTitle = document.getElementById('rTitle');
+const rDesc = document.getElementById('rDesc');
+window.addEventListener('scroll', () => {
+const y = window.scrollY;
+scrollBoost = y - prevScroll;
+prevScroll = y;
+const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+const pct = Math.min(100, Math.max(0, Math.round((y / maxScroll) * 100)));
+progressBar.style.width = ${pct}%;
+hud.textContent = WARP DEPTH // ${pct}%;
+const hRect = heroWrap.getBoundingClientRect();
+const hDist = hRect.height - window.innerHeight;
+if (hRect.top = 0 && Math.abs(hRect.top) = hDist) {
+const p = Math.abs(hRect.top) / hDist;
+emblemWrap.style.transform = rotate(${p * 360}deg) scale(${1 + p * 0.25});
+splitTop.style.transform = translateX(${-p * 260}px);
+splitBottom.style.transform = translateX(${p * 260}px);
+}
+mLine1.style.transform = translateX(${-y * 0.32}px);
+mLine2.style.transform = translateX(${-450 + y * 0.32}px);
+const mRect = manifestoEl.getBoundingClientRect();
+const triggerStart = window.innerHeight * 0.85;
+const triggerEnd = window.innerHeight * 0.2;
+const mProg = Math.min(1, Math.max(0, (triggerStart - mRect.top) / (triggerStart - triggerEnd + mRect.height * 0.4)));
+const litCount = Math.floor(mProg * wordSpans.length);
+wordSpans.forEach((span, idx) => {
+if (idx = litCount) span.classList.add('lit');
+else span.classList.remove('lit');
+});
+const hzRect = horizWrap.getBoundingClientRect();
+const hzDist = hzRect.height - window.innerHeight;
+if (hzRect.top = 0 && Math.abs(hzRect.top) = hzDist) {
+const p = Math.abs(hzRect.top) / hzDist;
+const maxShift = horizTrack.scrollWidth - window.innerWidth + 140;
+horizTrack.style.transform = translateX(${-p * Math.max(0, maxShift)}px);
+}
+const rRect = reactorWrap.getBoundingClientRect();
+const rDist = rRect.height - window.innerHeight;
+if (rRect.top = 0 && Math.abs(rRect.top) = rDist) {
+const p = Math.abs(rRect.top) / rDist;
+r1.style.transform = rotate(${p * 540}deg) scale(${1 + p * 1.1});
+r2.style.transform = rotate(${-p * 720}deg) scale(${1 + p * 0.95});
+r3.style.transform = rotate(${p * 900}deg) scale(${1 + p * 0.8});
+r4.style.transform = rotate(${-p * 1080}deg) scale(${1 + p * 0.65});
+if (p > 0.72) {
+rCore.style.background = '#00d4ff';
+rCore.style.boxShadow = '0 0 35px #00d4ff, 0 0 70px #84ff00';
+rTitle.textContent = 'OVERDRIVE UNLOCKED ⚡';
+rDesc.textContent = 'Maximum voltage reached. Jump into YouTube or Discord below.';
+} else {
+rCore.style.background = '#84ff00';
+rCore.style.boxShadow = '0 0 30px #84ff00, 0 0 60px #00d4ff';
+rTitle.textContent = 'Charging Nitro Core...';
+rDesc.textContent = 'Keep scrolling to push the reactor past 100% capacity.';
+}
+}
+});
+/script>
+/body>
+/html>
